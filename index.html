@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>نوشته‌ساز بکر | پردازش هوشمند پارس</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- فونت وزیر -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f0f5 0%, #cddfe9 100%);
+            font-family: 'Vazirmatn', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            transition: background 0.3s ease;
+            position: relative;
+        }
+
+        /* کانتینر شیشه‌ای */
+        .glass-card {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(14px);
+            border-radius: 2.5rem;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), inset 0 1px 1px rgba(255,255,255,0.6);
+            border: 1px solid rgba(255,250,240,0.5);
+            transition: 0.2s;
+        }
+
+        /* صفحه قطع اینترنت - مودال زیبا */
+        .offline-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.3s ease;
+        }
+
+        .offline-overlay.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .offline-card {
+            background: linear-gradient(135deg, #ffffff, #f0f4fa);
+            border-radius: 2.5rem;
+            padding: 2.5rem;
+            text-align: center;
+            max-width: 400px;
+            margin: 1rem;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.4s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .offline-card i {
+            font-size: 4rem;
+            color: #b1545c;
+            margin-bottom: 1rem;
+        }
+
+        .offline-card h2 {
+            color: #1e3b4a;
+            margin-bottom: 0.5rem;
+        }
+
+        .offline-card p {
+            color: #4f6f8a;
+            margin-bottom: 1.5rem;
+        }
+
+        .retry-btn {
+            background: #2c5f7a;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.8rem;
+            border-radius: 3rem;
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .retry-btn:hover {
+            background: #1e3f52;
+            transform: scale(1.02);
+        }
+
+        /* هدر */
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(120deg, #1e3b4a, #2c5f7a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header p {
+            color: #2c3e50cc;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            border-right: 3px solid #2c5f7a;
+            padding-right: 12px;
+        }
+
+        /* فیلد نام فایل */
+        .filename-area {
+            margin: 1.5rem 0 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,245,0.5);
+            padding: 10px 15px;
+            border-radius: 3rem;
+        }
+
+        .filename-area label {
+            font-weight: 600;
+            color: #1e3b4a;
+        }
+
+        #filename {
+            flex: 1;
+            border: none;
+            background: rgba(255,255,255,0.9);
+            padding: 10px 15px;
+            border-radius: 2rem;
+            font-family: 'Vazirmatn', monospace;
+            outline: none;
+            font-size: 0.9rem;
+            direction: ltr;
+            text-align: right;
+        }
+
+        /* ویرایشگر متن */
+        .note-editor {
+            margin: 1rem 0;
+        }
+
+        textarea {
+            width: 100%;
+            height: 320px;
+            padding: 1.2rem;
+            font-family: 'Vazirmatn', monospace;
+            font-size: 1rem;
+            line-height: 1.6;
+            background: #fffffff2;
+            border: 1px solid rgba(200,200,200,0.4);
+            border-radius: 1.8rem;
+            resize: vertical;
+            outline: none;
+            transition: 0.2s;
+            color: #1f2f3a;
+        }
+
+        textarea:focus {
+            border-color: #2c5f7a;
+            box-shadow: 0 0 0 3px rgba(44,95,122,0.2);
+        }
+
+        /* دکمه‌ها */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+        }
+
+        button {
+            font-family: 'Vazirmatn', sans-serif;
+            background: #2c5f7a;
+            border: none;
+            padding: 0.7rem 1.6rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        button i {
+            font-size: 1rem;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            background: #1e3f52;
+            box-shadow: 0 12px 18px rgba(0,0,0,0.15);
+        }
+
+        .btn-secondary {
+            background: #5d7e94;
+        }
+
+        .btn-secondary:hover {
+            background: #3f627a;
+        }
+
+        .footer-message {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: #3b5c6e;
+            border-top: 1px dashed rgba(0,0,0,0.1);
+            padding-top: 1.2rem;
+        }
+
+        .footer-message span {
+            font-weight: bold;
+            color: #1a4d62;
+        }
+
+        @media (max-width: 550px) {
+            .glass-card {
+                padding: 1.2rem;
+            }
+            textarea {
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="offline-overlay" id="offlineOverlay">
+    <div class="offline-card">
+        <i class="fas fa-wifi"></i>
+        <h2>قطع اینترنت 📡</h2>
+        <p>لطفاً به اینترنت متصل شوید و دوباره تلاش کنید.</p>
+        <button class="retry-btn" id="retryBtn">🔄 تلاش مجدد</button>
+    </div>
+</div>
+
+<div class="glass-card" id="mainApp">
+    <div class="header">
+        <h1><i class="fas fa-feather-alt"></i> نوشته‌ساز بکر</h1>
+        <p>« تا نگفتی چیزی نساز » — حالا بنویس، بعد بساز و ذخیره کن توی گوشیت</p>
+    </div>
+
+    <div class="filename-area">
+        <label><i class="far fa-file"></i> نام فایل:</label>
+        <input type="text" id="filename" placeholder="مثلاً: یادداشت_اول" value="متن_نوشته">
+        <span style="font-size: 0.8rem; color:#2d5a6e;">.txt</span>
+    </div>
+
+    <div class="note-editor">
+        <textarea id="textContent" placeholder="✨ اینجا بنویس… هرچی دوست داری. شعر، ایده، کد، خاطره، یا هرچی که به فکر بکرت میرسه ..."></textarea>
+    </div>
+
+    <div class="actions">
+        <button id="saveBtn"><i class="fas fa-save"></i> ساخت فایل و دانلود خودکار</button>
+        <button id="clearBtn" class="btn-secondary"><i class="fas fa-eraser"></i> پاک کردن متن</button>
+    </div>
+
+    <div class="footer-message">
+        🌱 <span>پردازش هوشمند پارس | PIX</span> — ساخته‌شده با عشق برای هنرجویان هنرستان ابوتراب ۲
+        <br>
+        <i class="fas fa-mobile-alt"></i> با کلیک روی دکمه، فایل بدون پیام اضافی دانلود می‌شود.
+    </div>
+</div>
+
+<script>
+    (function() {
+        // المنت‌ها
+        const textarea = document.getElementById('textContent');
+        const filenameInput = document.getElementById('filename');
+        const saveBtn = document.getElementById('saveBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const offlineOverlay = document.getElementById('offlineOverlay');
+        const retryBtn = document.getElementById('retryBtn');
+        const mainApp = document.getElementById('mainApp');
+
+        // ========== مشکل اول: تشخیص آنلاین/آفلاین ==========
+        function updateOnlineStatus() {
+            if (navigator.onLine) {
+                // اتصال اینترنت برقرار است
+                offlineOverlay.classList.remove('show');
+                mainApp.style.pointerEvents = 'auto';
+                mainApp.style.opacity = '1';
+            } else {
+                // قطع اینترنت - نمایش صفحه مودال
+                offlineOverlay.classList.add('show');
+                mainApp.style.pointerEvents = 'none';
+                mainApp.style.opacity = '0.5';
+            }
+        }
+
+        // بررسی اولیه هنگام لود صفحه
+        updateOnlineStatus();
+
+        // گوش دادن به رویدادهای آنلاین و آفلاین
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        // دکمه تلاش مجدد
+        retryBtn.addEventListener('click', () => {
+            if (navigator.onLine) {
+                updateOnlineStatus();
+            } else {
+                alert("❌ هنوز اینترنت وصل نیست! لطفاً وای فای یا دیتای خود را روشن کن.");
+            }
+        });
+
+        // ========== مشکل دوم: حذف confirm و دانلود خودکار ==========
+        function downloadTxt(content, filename) {
+            if (!content.trim()) {
+                alert("⚠️ لطفاً متنی بنویسید قبل از ذخیره!");
+                return false;
+            }
+            
+            // ساخت فایل و دانلود خودکار بدون هیچ پیام اضافی
+            const blob = new Blob([content], {type: 'text/plain;charset=utf-8'});
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            
+            let finalName = filename.trim();
+            if (!finalName.endsWith('.txt')) finalName += '.txt';
+            link.download = finalName;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            return true;
+        }
+
+        // ذخیره با دکمه - بدون هیچ confirm اضافی
+        function handleSave() {
+            // اول بررسی کن آنلاین هستیم یا نه
+            if (!navigator.onLine) {
+                alert("❌ شما آفلاین هستید! لطفاً به اینترنت وصل شوید و دوباره تلاش کنید.");
+                return;
+            }
+            
+            let textData = textarea.value;
+            let baseName = filenameInput.value.trim();
+            if (baseName === "") baseName = "متن_نوشته";
+            // حذف کاراکترهای ممنوعه در نام فایل
+            baseName = baseName.replace(/[\\/:*?"<>|]/g, '_');
+            
+            const success = downloadTxt(textData, baseName);
+            if(success) {
+                // یه نوتیفیکیشن کوچک و غیرمزاحم (اختیاری) - میتونی حذفش کنی
+                // ولی خیلی سبکه و اعتماد میده به کاربر
+                const msg = document.createElement('div');
+                msg.innerText = '✅ فایل دانلود شد!';
+                msg.style.position = 'fixed';
+                msg.style.bottom = '20px';
+                msg.style.left = '50%';
+                msg.style.transform = 'translateX(-50%)';
+                msg.style.background = '#2c5f7a';
+                msg.style.color = 'white';
+                msg.style.padding = '8px 20px';
+                msg.style.borderRadius = '40px';
+                msg.style.fontSize = '0.8rem';
+                msg.style.zIndex = '999';
+                msg.style.fontFamily = 'Vazirmatn';
+                document.body.appendChild(msg);
+                setTimeout(() => msg.remove(), 2000);
+            }
+        }
+
+        // پاک کردن متن (بدون confirm اضافی یا با یه پیام ساده)
+        function clearText() {
+            if(textarea.value.trim() !== "") {
+                if(confirm("⚠️ آیا متن پاک شود؟")) {
+                    textarea.value = "";
+                    textarea.focus();
+                }
+            } else {
+                textarea.value = "";
+                textarea.focus();
+            }
+        }
+
+        // کلید میانبر Ctrl+S
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                handleSave();
+            }
+        });
+
+        saveBtn.addEventListener('click', handleSave);
+        clearBtn.addEventListener('click', clearText);
+
+        // متن پیش‌فرض الهام‌بخش
+        if(textarea.value === "") {
+            textarea.value = " این برنامه به یاد شهید عبدالرحیم موسوی رئیس ستاد کل نیروهای مسلح ایجاد شده 
+            اللهم عجل لولیک الفرج";
+        }
+    })();
+</script>
+</body>
+</html>
